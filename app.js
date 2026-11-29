@@ -376,7 +376,9 @@ async function ocrCanvas(c, f, base, span) {
 }
 async function processQueue() {
   IMP.busy = true;
-  for (const f of IMP.files.filter(x => x.status === "work")) {
+  let f;
+  while ((f = IMP.files.find(x => x.status === "work" && !x.started))) {
+    f.started = true;
     try {
       let text = "";
       if (f.kind === "image") {

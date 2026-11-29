@@ -1,5 +1,5 @@
 /* Synopsis Studio service worker: offline app shell + cached libraries */
-const VERSION = "ss-v2.0.0";
+const VERSION = "ss-v2.0.1";
 const SHELL = [
   "/", "/index.html", "/styles.css", "/app.js", "/data.js", "/data-tools.js", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-64.png",
