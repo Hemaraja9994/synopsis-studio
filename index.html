@@ -1,0 +1,790 @@
+<title>Synopsis Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: dark section rail on the left, writing desk (editor + guidance) on the right; stacks to one column on phones */
+:root{
+  --bg:#f2f5f4; --panel:#ffffff; --field:#ffffff; --soft:#f7f9f8; --th:#eaf0ee;
+  --ink:#1b2530; --ink-2:#34404c; --muted:#5a6672; --line:#dbe3e0;
+  --accent:#0f5c63; --accent-2:#e3f0f0; --on-accent:#ffffff;
+  --warn:#8a5200; --warn-bg:#fff3dd; --ok:#256a3a; --ok-bg:#e5f3ea; --bad:#a3302a; --bad-bg:#fbeae9;
+  --side:#13252c; --side-fg:#dbe6e8; --side-muted:#8ea5aa; --side-hover:#1e3740; --side-active:#24505a; --side-track:#2a3f45;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f171b; --panel:#162228; --field:#1b2a31; --soft:#1a2830; --th:#1f3038;
+  --ink:#e4ecee; --ink-2:#c9d4d7; --muted:#97a7ad; --line:#2b3d45;
+  --accent:#5cb8bf; --accent-2:#173a3e; --on-accent:#08272a;
+  --warn:#f0bc6a; --warn-bg:#3a2c12; --ok:#8fd4a5; --ok-bg:#163424; --bad:#f19a93; --bad-bg:#3d1c1a;
+  --side:#0a1215; --side-fg:#d3dfe2; --side-muted:#7f979c; --side-hover:#15252b; --side-active:#1f4148; --side-track:#22343a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f171b; --panel:#162228; --field:#1b2a31; --soft:#1a2830; --th:#1f3038;
+  --ink:#e4ecee; --ink-2:#c9d4d7; --muted:#97a7ad; --line:#2b3d45;
+  --accent:#5cb8bf; --accent-2:#173a3e; --on-accent:#08272a;
+  --warn:#f0bc6a; --warn-bg:#3a2c12; --ok:#8fd4a5; --ok-bg:#163424; --bad:#f19a93; --bad-bg:#3d1c1a;
+  --side:#0a1215; --side-fg:#d3dfe2; --side-muted:#7f979c; --side-hover:#15252b; --side-active:#1f4148; --side-track:#22343a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+h1,h2{text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--side-fg);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-family:var(--serif);font-size:22px;color:var(--side-fg);margin:0 6px 2px}
+.brand-sub{font-size:12px;color:var(--side-muted);margin:0 6px 18px}
+.navgroup{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-muted);margin:16px 8px 6px}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:var(--side-fg);padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14px}
+.nav button:hover{background:var(--side-hover)}
+.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nav button.active{background:var(--side-active);color:var(--side-fg);font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:var(--side-track)}
+.dot.part{background:#d9a441}.dot.done{background:#5fbf7f}
+.progress{margin:16px 8px 0;font-size:12px;color:var(--side-muted)}
+.bar{height:6px;background:var(--side-track);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:#5fbf7f;width:0}
+main{padding-block:28px 60px;padding-left:max(clamp(16px,3vw,40px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,3vw,40px),env(safe-area-inset-right,0px));max-width:1280px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top h1{font-family:var(--serif);font-size:28px;margin:0;line-height:1.2}
+.top .kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.prog-pick{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=month],textarea{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card+.card{margin-top:16px}
+.card h2{font-family:var(--serif);font-size:19px;margin:0 0 8px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.guide{color:var(--ink-2)}
+.guide ul{margin:6px 0 0;padding-left:18px}.guide li{margin:3px 0}
+textarea.editor{min-height:300px;resize:vertical;line-height:1.6;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-top:8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.lint{list-style:none;margin:10px 0 0;padding:0}
+.lint li{padding:7px 10px;border-radius:7px;margin-top:6px;font-size:13.5px}
+.lint li.warn{background:var(--warn-bg);color:var(--warn)}.lint li.ok{background:var(--ok-bg);color:var(--ok)}
+.example{background:var(--accent-2);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;font-size:14px}
+.example b{color:var(--accent)}
+.example .ex-label{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:4px}
+.checks label{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:14px;cursor:pointer;border-bottom:1px dashed var(--line)}
+.checks label:last-child{border-bottom:0}
+.checks input{margin-top:4px;accent-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel);color:var(--accent)}
+.btn:focus-visible,.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.danger{color:var(--bad);border-color:var(--bad);background:var(--panel)}
+.btn.small{padding:5px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{font-size:13px;color:var(--muted);display:block}
+.fields label>*{margin-top:4px}
+.fields .full{grid-column:1/-1}
+.out{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.out .big{font-family:var(--serif);font-size:24px;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--th);font-weight:600}
+.tablewrap{overflow-x:auto}
+.gantt td.on{background:var(--accent)}
+.gantt td{min-width:22px;padding:6px 4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.tabs button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 38px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;display:grid;place-items:center;font-weight:600}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--side);color:var(--side-fg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.mobile-nav{display:none}
+footer{margin-top:36px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  aside{display:none}
+  .mobile-nav{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--side);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .mobile-nav select{background:var(--side-hover);color:var(--side-fg);border-color:var(--side-track)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--side)}
+  .prog-pick select{max-width:100%!important}
+  .grid,.hero{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<div class="mobile-nav"><select id="mnav" aria-label="Go to section"></select></div>
+<div class="app">
+  <aside>
+    <div class="brand">Synopsis Studio</div>
+    <div class="brand-sub">From idea to SRB approval · Allied Health PG</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="progress"><span id="progText">0% complete</span><div class="bar"><i id="progBar"></i></div></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* ============ PROGRAMMES & WORKED EXAMPLES ============ */
+const PROGRAMMES = [
+ ["aott","Anaesthesia & Operation Theatre Technology"],["cvt","Cardiovascular Technology"],
+ ["cath","Cardiac Catheterization & Interventional Technology"],["echo","Echocardiography"],
+ ["mlt","Medical Laboratory Technology"],["mit","Medical Imaging Technology"],
+ ["neuro","Neuroscience / Neuroscience Technology"],["pa","Physician Associate"],
+ ["perf","Perfusion Technology"],["rtt","Radiotherapy Technology"],
+ ["rdt","Renal Dialysis Technology"],["resp","Respiratory Therapy"],
+ ["trauma","Trauma Care Management"],["ot","Occupational Therapy"],
+ ["cpsy","Clinical Psychology"],["psy","Psychology (Child / Corporate / Counselling)"],
+ ["optom","Optometry"],["other","Other / not listed"]
+];
+
+const EX = {
+ aott:{title:"Comparison of ramped versus sniffing position on laryngoscopic view in obese adults undergoing elective surgery under general anaesthesia: a randomised comparative study",
+  need:"Difficult laryngoscopy is more frequent in obese patients; local data on simple positioning manoeuvres that OT technologists can set up are limited.",
+  rq:"In obese adults (BMI ≥30) undergoing elective GA, does the ramped position compared with the sniffing position improve laryngoscopic view (Cormack–Lehane grade)?",
+  pico:["Obese adults (BMI ≥30) for elective GA","Ramped position","Sniffing position","Cormack–Lehane grade; time to intubation"],
+  aim:"To compare laryngoscopic view in ramped versus sniffing position in obese adults.",
+  obj:["To compare the proportion of Cormack–Lehane grade I/II views between groups","To compare time to successful intubation","To record desaturation episodes (SpO₂ <92%) during intubation"],
+  design:"Prospective randomised comparative study (CONSORT)",sample:"Two proportions: expected grade I/II 92% vs 75% → ~70 per group incl. 10% attrition (verify with your pilot or prior study)",
+  stats:"Chi-square test for CL grade; independent t-test / Mann–Whitney for time; p<0.05"},
+ cvt:{title:"Prevalence of left ventricular diastolic dysfunction among adults with type 2 diabetes mellitus and preserved ejection fraction: a cross-sectional echocardiographic study",
+  need:"Diastolic dysfunction may precede symptoms in T2DM; early detection by echocardiography could guide referral.",
+  rq:"What is the prevalence of LV diastolic dysfunction (ASE/EACVI criteria) among adults with T2DM and LVEF ≥50%?",
+  pico:["Adults with T2DM, LVEF ≥50%","—","—","Diastolic dysfunction grade (E/e′, LAVI, TR velocity)"],
+  aim:"To estimate the prevalence of LV diastolic dysfunction in T2DM with preserved EF.",
+  obj:["To estimate the prevalence of diastolic dysfunction","To grade its severity","To assess its association with HbA1c and duration of diabetes"],
+  design:"Cross-sectional study (STROBE)",sample:"Single proportion: p=0.5 (no prior local data), d=0.10 → 97, +10% → 107",
+  stats:"Proportion with 95% CI; chi-square / logistic regression for associations"},
+ cath:{title:"Access-site complications following transradial versus transfemoral percutaneous coronary intervention: a prospective observational study",
+  need:"Access-site complications affect recovery and length of stay; local comparative data support protocol decisions in the cath lab.",
+  rq:"In adults undergoing PCI, is transradial access associated with fewer access-site complications than transfemoral access within 24 hours?",
+  pico:["Adults undergoing elective/urgent PCI","Transradial access","Transfemoral access","Haematoma, bleeding, pseudoaneurysm within 24 h"],
+  aim:"To compare access-site complications between radial and femoral approaches.",
+  obj:["To compare the incidence of access-site complications","To compare time to ambulation","To compare fluoroscopy time and contrast volume"],
+  design:"Prospective observational cohort (STROBE)",sample:"Two proportions: 20% vs 8% → ~130 per group (α 0.05, power 80%)",
+  stats:"Chi-square / Fisher's exact; relative risk with 95% CI"},
+ echo:{title:"Global longitudinal strain for detection of subclinical cardiotoxicity in women receiving anthracycline chemotherapy for breast cancer: a prospective cohort study",
+  need:"LVEF falls late in cardiotoxicity; GLS by speckle tracking may detect earlier change and enable timely cardio-oncology referral.",
+  rq:"In women receiving anthracyclines for breast cancer, what proportion show a relative GLS reduction >15% at 3 and 6 months?",
+  pico:["Women with breast cancer on anthracyclines","Serial speckle-tracking echocardiography","Baseline values","Relative GLS reduction >15%; LVEF change"],
+  aim:"To assess changes in GLS during anthracycline therapy.",
+  obj:["To measure GLS and LVEF at baseline, 3 and 6 months","To estimate the proportion with subclinical cardiotoxicity","To assess inter-observer agreement of GLS (ICC)"],
+  design:"Prospective cohort (STROBE)",sample:"Paired means: SD of change 8%, detectable change 4% → 32, +10% → 36",
+  stats:"Repeated-measures ANOVA / Friedman; ICC for agreement"},
+ mlt:{title:"Diagnostic accuracy of a point-of-care HbA1c analyser compared with HPLC in adults attending a tertiary care hospital",
+  need:"POC HbA1c gives same-visit results; its agreement with the laboratory reference method needs local verification.",
+  rq:"In adults tested for diabetes, what is the agreement and diagnostic accuracy of POC HbA1c against HPLC (reference standard)?",
+  pico:["Adults referred for HbA1c","POC HbA1c analyser","HPLC (reference standard)","Bias, limits of agreement; sensitivity/specificity at 6.5%"],
+  aim:"To evaluate the diagnostic accuracy of POC HbA1c against HPLC.",
+  obj:["To determine bias and 95% limits of agreement (Bland–Altman)","To estimate sensitivity, specificity, PPV and NPV at the 6.5% cut-off","To assess the effect of haemoglobin variants on agreement"],
+  design:"Diagnostic accuracy study (STARD)",sample:"Buderer's formula: sensitivity 90%, precision 7%, prevalence 40% → 177 (add attrition)",
+  stats:"Bland–Altman, ICC, 2×2 accuracy measures with 95% CI"},
+ mit:{title:"Diagnostic accuracy of graded-compression ultrasonography for acute appendicitis in adults, using histopathology as reference standard",
+  need:"Ultrasound avoids radiation and is widely available; operator-dependent accuracy varies and needs local estimates.",
+  rq:"In adults with suspected acute appendicitis, what is the sensitivity and specificity of ultrasonography compared with histopathology?",
+  pico:["Adults with suspected acute appendicitis","Graded-compression USG","Histopathology / CT where not operated","Sensitivity, specificity, likelihood ratios"],
+  aim:"To estimate the diagnostic accuracy of USG for acute appendicitis.",
+  obj:["To determine sensitivity and specificity of USG","To calculate PPV, NPV and likelihood ratios","To compare accuracy across BMI categories"],
+  design:"Prospective diagnostic accuracy study (STARD)",sample:"Buderer's formula with expected sensitivity and prevalence from a prior study (cite)",
+  stats:"2×2 table with 95% CI; ROC where applicable"},
+ neuro:{title:"Nerve conduction abnormalities among asymptomatic adults with type 2 diabetes mellitus: a cross-sectional study",
+  need:"Subclinical neuropathy is often missed on clinical examination; NCS can detect it early.",
+  rq:"What is the prevalence of nerve conduction abnormalities among asymptomatic adults with T2DM?",
+  pico:["Asymptomatic adults with T2DM","—","—","Abnormal sural/peroneal NCS parameters"],
+  aim:"To estimate the prevalence of subclinical peripheral neuropathy by NCS in T2DM.",
+  obj:["To estimate the prevalence of NCS abnormalities","To describe the pattern (sensory/motor, axonal/demyelinating)","To assess association with HbA1c and duration"],
+  design:"Cross-sectional study (STROBE)",sample:"Single proportion: p=0.30 (prior study), d=0.08 → 127, +10% → 140",
+  stats:"Proportion with 95% CI; chi-square; logistic regression"},
+ pa:{title:"Effect of structured nurse–physician associate discharge counselling on 30-day readmission among patients with heart failure: a quasi-experimental study",
+  need:"Readmissions in heart failure are frequent; structured discharge education is low-cost and fits the physician associate role.",
+  rq:"In adults discharged after heart failure admission, does structured discharge counselling reduce 30-day readmission compared with usual care?",
+  pico:["Adults discharged after HF admission","Structured counselling + teach-back + phone follow-up","Usual discharge care","30-day readmission; medication adherence"],
+  aim:"To evaluate the effect of structured discharge counselling on readmission.",
+  obj:["To compare 30-day readmission rates","To compare medication adherence (validated scale)","To assess patient satisfaction"],
+  design:"Quasi-experimental, pre–post with comparison group (TREND)",sample:"Two proportions from prior readmission data (cite) with 80% power",
+  stats:"Chi-square; risk difference with 95% CI"},
+ perf:{title:"Association between cardiopulmonary bypass duration and acute kidney injury after coronary artery bypass grafting: a retrospective cohort study",
+  need:"Perfusion parameters are modifiable; identifying thresholds linked to AKI informs perfusion practice.",
+  rq:"Among adults undergoing on-pump CABG, is longer CPB duration associated with post-operative AKI (KDIGO)?",
+  pico:["Adults undergoing on-pump CABG","CPB duration >120 min","CPB ≤120 min","AKI (KDIGO) within 7 days"],
+  aim:"To assess the association between CPB duration and post-operative AKI.",
+  obj:["To estimate the incidence of AKI after CABG","To assess association with CPB and cross-clamp time","To identify other perfusion predictors (nadir haematocrit, MAP)"],
+  design:"Retrospective cohort, record-based (STROBE; RECORD)",sample:"10 events per predictor rule for logistic regression; justify from expected AKI incidence",
+  stats:"Logistic regression; adjusted OR with 95% CI"},
+ rtt:{title:"Assessment of set-up errors in head and neck IMRT using thermoplastic mask immobilisation with cone-beam CT verification",
+  need:"Set-up errors determine PTV margins; institution-specific data support margin decisions.",
+  rq:"What are the systematic and random set-up errors in head and neck IMRT with thermoplastic immobilisation, and what PTV margin do they imply?",
+  pico:["Head & neck cancer patients receiving IMRT","CBCT image guidance","—","Translational/rotational errors; van Herk margin"],
+  aim:"To quantify set-up errors and derive institutional PTV margins.",
+  obj:["To measure translational and rotational shifts on CBCT","To calculate systematic (Σ) and random (σ) errors","To estimate PTV margins using the van Herk formula"],
+  design:"Prospective observational study",sample:"All eligible patients over 6 months (consecutive sampling); justify feasibility",
+  stats:"Descriptive statistics; Σ and σ per axis"},
+ rdt:{title:"Effect of intradialytic aerobic exercise on fatigue and quality of life among patients on maintenance haemodialysis: a quasi-experimental study",
+  need:"Fatigue is common in haemodialysis; supervised exercise during sessions uses existing chair time.",
+  rq:"In adults on maintenance haemodialysis, does 12 weeks of intradialytic cycling reduce fatigue compared with usual care?",
+  pico:["Adults on MHD ≥3 months","Intradialytic cycling 30 min, 3×/week","Usual care","Fatigue score; KDQOL-36; Kt/V"],
+  aim:"To evaluate intradialytic exercise on fatigue and QoL.",
+  obj:["To compare fatigue scores at baseline and 12 weeks","To compare KDQOL-36 domains","To assess safety (intradialytic hypotension)"],
+  design:"Quasi-experimental pre–post with comparison group",sample:"Two means: SD 10, difference 5 → 63/group, +10% → 70/group",
+  stats:"Paired/independent t-test or non-parametric equivalents; ANCOVA"},
+ resp:{title:"High-flow nasal cannula versus conventional oxygen therapy after extubation in ICU patients: a prospective comparative study of reintubation within 72 hours",
+  need:"Post-extubation failure increases mortality; HFNC use varies and local outcome data guide respiratory therapy protocols.",
+  rq:"In adults extubated after ≥24 h ventilation, is HFNC associated with lower 72-hour reintubation than conventional oxygen?",
+  pico:["Adults extubated after ≥24 h MV","HFNC","Conventional oxygen","Reintubation ≤72 h; respiratory rate; ROX index"],
+  aim:"To compare reintubation rates between HFNC and conventional oxygen.",
+  obj:["To compare 72-h reintubation","To compare ROX index at 2, 6 and 12 h","To compare ICU length of stay"],
+  design:"Prospective comparative study (STROBE / CONSORT if randomised)",sample:"Two proportions from prior study (cite), α 0.05, power 80%",
+  stats:"Chi-square; Kaplan–Meier for time to reintubation"},
+ trauma:{title:"Association of pre-hospital time with in-hospital mortality among road traffic injury victims attending a tertiary care emergency department",
+  need:"Pre-hospital delay is modifiable through referral and transport systems in Dakshina Kannada.",
+  rq:"Among RTI victims, is pre-hospital time >60 minutes associated with higher in-hospital mortality?",
+  pico:["RTI victims presenting to ED","Pre-hospital time >60 min","≤60 min","In-hospital mortality; ISS-adjusted"],
+  aim:"To assess the association between pre-hospital time and mortality in RTI.",
+  obj:["To describe pre-hospital time components","To compare mortality across time categories","To adjust for injury severity (ISS/RTS)"],
+  design:"Prospective cohort (STROBE)",sample:"10 events per variable for logistic regression; state expected mortality",
+  stats:"Logistic regression; adjusted OR with 95% CI"},
+ ot:{title:"Effect of task-oriented training on upper-limb motor function in subacute stroke: a randomised controlled trial",
+  need:"Upper-limb recovery limits independence after stroke; task-oriented training is feasible within routine OT sessions.",
+  rq:"In adults with subacute stroke, does task-oriented training plus conventional therapy improve FMA-UE scores more than conventional therapy alone at 6 weeks?",
+  pico:["Adults 1–6 months post-stroke","Task-oriented training + conventional OT","Conventional OT","FMA-UE; Box and Block Test; Barthel Index"],
+  aim:"To evaluate the effect of task-oriented training on upper-limb function after stroke.",
+  obj:["To compare FMA-UE change at 6 weeks","To compare manual dexterity (BBT)","To compare ADL independence (Barthel)"],
+  design:"Randomised controlled trial (CONSORT; register on CTRI before enrolment)",sample:"Two means: SD 10, MCID-based difference 5 → 63/group, +10% → 70/group",
+  stats:"ANCOVA adjusting for baseline; intention-to-treat"},
+ cpsy:{title:"Prevalence of depression and anxiety among family caregivers of stroke survivors: a cross-sectional study",
+  need:"Caregiver distress affects patient rehabilitation outcomes and is rarely screened in Indian hospital settings.",
+  rq:"What is the prevalence of depression (PHQ-9 ≥10) and anxiety (GAD-7 ≥10) among caregivers of stroke survivors?",
+  pico:["Primary family caregivers of stroke survivors","—","—","PHQ-9, GAD-7, Zarit Burden Interview"],
+  aim:"To estimate depression and anxiety among stroke caregivers.",
+  obj:["To estimate the prevalence of depression and anxiety","To assess caregiver burden","To identify associated factors (patient disability, caregiver age, duration of care)"],
+  design:"Cross-sectional study (STROBE); use validated Kannada/Malayalam versions",sample:"Single proportion: p=0.40 (prior study), d=0.08 → 145, +10% → 160",
+  stats:"Proportion with 95% CI; chi-square; logistic regression"},
+ psy:{title:"Effectiveness of a brief mindfulness-based programme on perceived academic stress among undergraduate allied health students: a pre–post study",
+  need:"Academic stress is high in health professions; brief group interventions can be delivered within college schedules.",
+  rq:"Among undergraduate allied health students, does a 4-week mindfulness programme reduce Perceived Stress Scale scores?",
+  pico:["UG allied health students","4-week mindfulness programme","Pre-intervention scores","Perceived Stress Scale; academic engagement"],
+  aim:"To evaluate a brief mindfulness programme on academic stress.",
+  obj:["To compare PSS scores before and after the programme","To assess retention of effect at 4 weeks follow-up","To explore participant experience (qualitative feedback)"],
+  design:"Single-group pre–post (TREND); consider waitlist control",sample:"Paired means: SD of change 8, difference 4 → 32, +10% → 36",
+  stats:"Paired t-test / Wilcoxon; repeated-measures ANOVA with follow-up"},
+ optom:{title:"Prevalence of digital eye strain and associated factors among university students: a cross-sectional study",
+  need:"Screen time rose sharply among students; digital eye strain affects study performance and is preventable.",
+  rq:"What is the prevalence of digital eye strain (CVS-Q ≥6) among university students, and is it associated with daily screen time?",
+  pico:["University students aged 18–25","Daily screen time >6 h","≤6 h","CVS-Q score; tear break-up time"],
+  aim:"To estimate the prevalence of digital eye strain among students.",
+  obj:["To estimate the prevalence of digital eye strain","To assess association with screen time and viewing distance","To evaluate tear break-up time in a symptomatic subsample"],
+  design:"Cross-sectional study (STROBE)",sample:"Single proportion: p=0.5, d=0.07 → 196, +10% → 216",
+  stats:"Proportion with 95% CI; chi-square; logistic regression"},
+ other:{title:"[Design] of [intervention/exposure] on [outcome] among [population] at [setting]",
+  need:"State the burden, what is unknown locally, and how the result will change practice.",
+  rq:"Use the PICO builder in the Research Question section.",pico:["Population","Intervention / Exposure","Comparison","Outcome"],
+  aim:"To [estimate/compare/determine] [outcome] in [population].",
+  obj:["Primary objective — measurable","Secondary objective","Secondary objective"],
+  design:"Choose the design that answers the question; name the reporting guideline",sample:"Use the sample size calculator in Methodology",
+  stats:"Match each objective to a named test"}
+};
+
+/* ============ SECTIONS ============ */
+const SECTIONS = [
+ {id:"title",group:"Front matter",name:"Title",limit:[8,25],
+  guide:["Specific, informative and complete: population, intervention/exposure, outcome, design, setting.","Avoid 'A study on…', 'A study to assess…' and unexplained abbreviations.","Keep within the SRB word limit (commonly ≤25 words)."],
+  ex:e=>e.title,
+  checks:["Title names the population","Title names the design","No unexplained abbreviations"]},
+ {id:"intro",group:"Background",name:"Introduction / Background",limit:[250,600],
+  guide:["Funnel from broad to specific: burden of the problem → what is known → what is not known → why this population and setting.","Every factual statement is referenced; prefer Indian data where available.","End with one sentence leading into the need for the study."],
+  ex:e=>"Structure: global/national burden → current practice in this field → specific gap → link to your question.",
+  checks:["Burden of the problem stated with recent data","Indian / regional context included","All statements referenced"]},
+ {id:"need",group:"Background",name:"Need for the Study / Rationale",limit:[100,250],
+  guide:["State the gap clearly: what is unknown, contradictory or untested locally.","Explain how the findings will change clinical practice, policy or teaching.","Avoid 'no studies have been done' unless you have searched systematically."],
+  ex:e=>e.need,checks:["Gap is specific","Expected benefit stated"]},
+ {id:"rq",group:"Question",name:"Research Question & PICO",limit:[15,80],
+  guide:["Frame one primary question using PICO (intervention), PECO (exposure) or PEO (qualitative).","The question decides the design; the design decides the sample size and analysis.","Use the builder below, then edit."],
+  ex:e=>e.rq,tool:"pico",checks:["Question is answerable with available patients and time","PICO elements all defined"]},
+ {id:"aims",group:"Question",name:"Aim & Objectives",limit:[30,200],
+  guide:["Aim = the overall purpose in one sentence.","Objectives = specific, measurable steps (SMART). One primary, two to four secondary.","Use action verbs: estimate, compare, determine, assess, correlate. Avoid: know, understand, study, learn.","Each objective must map to an outcome measure and a statistical test."],
+  ex:e=>"<b>Aim:</b> "+e.aim+"<br><b>Objectives:</b><ol style='margin:4px 0 0;padding-left:18px'>"+e.obj.map(o=>"<li>"+o+"</li>").join("")+"</ol>",
+  checks:["Primary objective identified","Every objective is measurable","Each objective has a matching analysis"]},
+ {id:"hyp",group:"Question",name:"Hypothesis",limit:[0,100],
+  guide:["Required for analytical and interventional studies; not needed for purely descriptive (prevalence) studies.","State null (H₀) and alternate (H₁) for the primary objective.","Two-tailed unless there is a strong justified reason."],
+  ex:e=>"H₀: There is no difference in [primary outcome] between groups.<br>H₁: There is a difference in [primary outcome] between groups.",
+  checks:["H₀ and H₁ stated, or 'not applicable (descriptive)' written"]},
+ {id:"rol",group:"Background",name:"Review of Literature",limit:[400,1200],
+  guide:["Organise by theme, not paper by paper.","For each key study: design, sample, setting, main finding, limitation relevant to your study.","Prefer the last 10 years; include landmark older studies only where essential.","Close with a summary of the gap your study fills."],
+  ex:e=>"Themes could be: (1) burden, (2) assessment methods, (3) evidence for intervention/exposure, (4) Indian studies and their limitations.",
+  checks:["Organised by themes","Mostly recent (last 10 years)","Gap summarised at the end"]},
+ {id:"method",group:"Methodology",name:"Materials & Methods",limit:[400,1200],
+  guide:["Cover in this order: design · setting · duration · population · inclusion criteria · exclusion criteria · sample size with formula and reference · sampling technique · variables and outcome measures · tools (validated, with permission) · procedure · data collection.","Write in future tense ('Participants will be…').","Name the reporting guideline (CONSORT, STROBE, STARD, COREQ, PRISMA) and follow it."],
+  ex:e=>"<b>Design:</b> "+e.design+"<br><b>Sample size:</b> "+e.sample,tool:"sample",
+  checks:["Design, setting and duration stated","Inclusion and exclusion criteria listed","Sample size formula, values and reference given","Sampling technique named","Tools validated; permission obtained where required"]},
+ {id:"stats",group:"Methodology",name:"Statistical Analysis",limit:[60,300],
+  guide:["Software and version (e.g., SPSS / Jamovi / R).","Descriptive statistics by variable type; normality test.","Name the test for each objective; level of significance (α=0.05).","State how missing data and dropouts will be handled."],
+  ex:e=>e.stats,checks:["Test named for every objective","Normality and significance level stated"]},
+ {id:"ethics",group:"Ethics",name:"Ethical Considerations",limit:[80,350],
+  guide:["Approval from SRB and the Institutional Ethics Committee (YEC) before data collection.","Written informed consent in English and the participant's language (Kannada/Malayalam/Hindi as needed); assent for minors.","Confidentiality, data storage, anonymisation, risks and benefits, compensation for injury where applicable.","Follow ICMR National Ethical Guidelines for Biomedical and Health Research (2017).","Interventional studies: register prospectively on CTRI before enrolling the first participant."],
+  ex:e=>"Approval will be obtained from the SRB and Yenepoya Ethics Committee before data collection. Written informed consent will be obtained in the participant's preferred language…",
+  checks:["SRB and YEC approval mentioned","Consent in local language","Confidentiality and data storage described","CTRI registration (if interventional)"]},
+ {id:"timeline",group:"Plan",name:"Timeline",limit:[0,200],
+  guide:["Show realistic phases with months. Data collection should start only after ethics approval.","Leave time for analysis, writing and guide corrections."],
+  ex:e=>"Use the Gantt builder below; it adds a table to your export.",tool:"gantt",checks:["Data collection starts after approval","Fits within the course duration"]},
+ {id:"budget",group:"Plan",name:"Budget & Funding",limit:[0,200],
+  guide:["List consumables, investigations, printing, software, participant reimbursement.","State the source: self-funded, institutional seed grant, or external grant.","State that no cost will be borne by participants (if applicable)."],
+  ex:e=>"Investigations done as part of routine care will not be charged to the study. Additional costs will be self-funded.",tool:"budget",checks:["Source of funding stated","No cost to participants stated (if applicable)"]},
+ {id:"refs",group:"Back matter",name:"References",limit:[0,2000],
+  guide:["Vancouver style, numbered in order of citation.","Commonly 15–30 references; mostly from the last 10 years.","Verify every reference in PubMed / DOI; never cite what you have not read."],
+  ex:e=>"Charan J, Biswas T. How to calculate sample size for different study designs in medical research? Indian J Psychol Med. 2013;35(2):121-6.",tool:"refs",checks:["Vancouver style throughout","Every reference verified","Numbered in order of citation"]},
+ {id:"annex",group:"Back matter",name:"Annexures",limit:[0,600],
+  guide:["Participant Information Sheet (PIS) and Informed Consent Form (ICF) — English + local language.","Case Record Form / data collection proforma.","Questionnaires / scales with permission letters; translation and back-translation details.","Plagiarism report, investigator CVs, GCP training certificate as required by SRB/YEC."],
+  ex:e=>"List each annexure with a number: Annexure I – PIS (English); II – PIS (Kannada); III – ICF; IV – CRF…",
+  checks:["PIS and ICF in English and local language","CRF attached","Tool permissions attached"]}
+];
+
+const READINESS = [
+ "Guide and co-guide have read and signed the synopsis",
+ "Plagiarism check done (within institutional limit) and report attached",
+ "Format matches the SRB template circulated by YSAHS",
+ "PIS and ICF in English and local language attached",
+ "Case Record Form / proforma attached",
+ "Permission letters for scales/tools attached",
+ "Departmental / HOD approval obtained",
+ "GCP / research ethics training certificate (if required)",
+ "CTRI registration planned before enrolment (interventional studies)",
+ "Soft copy and hard copies prepared as per SRB instructions"
+];
+
+const PITFALLS = [
+ "Title too long or vague ('A study on…')",
+ "Objectives not measurable, or more objectives than the design can answer",
+ "No sample size formula, values or reference",
+ "Statistical tests do not match the objectives or data type",
+ "Inclusion/exclusion criteria missing or contradictory",
+ "Consent form only in English",
+ "Old or unverified references; inconsistent style",
+ "Timeline shows data collection before ethics approval",
+ "Tools used without validation or permission",
+ "Feasibility not shown: too few eligible patients in the time available"
+];
+
+/* ============ STATE ============ */
+const KEY="synopsisStudio_v1";
+const blank=()=>({meta:{title:"",student:"",regno:"",programme:"",dept:"",guide:"",coguide:"",institution:"Yenepoya School of Allied Health Sciences (YSAHS), Yenepoya (Deemed to be University), Mangaluru"},
+ prog:"other",text:{},checks:{},ready:{},limits:{},pico:{type:"intervention",p:"",i:"",c:"",o:"",t:""},
+ gantt:{start:"",phases:[["Literature review & synopsis",2],["SRB & ethics approval",2],["Data collection",6],["Analysis",1],["Writing & corrections",2],["Submission",1]]},
+ budget:[["Consumables",0],["Printing & stationery",0]],refs:[],guidelines:""});
+let S;
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=blank()}
+let view="home";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wc=s=>(s||"").trim()?s.trim().split(/\s+/).length:0;
+const lim=sec=>S.limits[sec.id]||sec.limit;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+
+function status(sec){
+ const n=wc(S.text[sec.id]),[mn]=lim(sec);
+ if(!n && !(sec.id==="timeline"&&S.gantt.start) && !(sec.id==="refs"&&S.refs.length))return"";
+ const ck=sec.checks.filter((c,i)=>S.checks[sec.id+i]).length;
+ return (n>=mn||mn===0)&&ck===sec.checks.length?"done":"part";
+}
+function progress(){
+ const d=SECTIONS.filter(s=>status(s)==="done").length;
+ const p=Math.round(d/SECTIONS.length*100);
+ $("#progText").textContent=p+"% complete · "+d+"/"+SECTIONS.length+" sections";$("#progBar").style.width=p+"%";
+}
+
+/* ============ NAV ============ */
+function nav(){
+ let h=`<div class="navgroup">Start</div><button data-v="home" class="${view==="home"?"active":""}">Overview & details</button>`;
+ let g="";
+ SECTIONS.forEach(s=>{if(s.group!==g){g=s.group;h+=`<div class="navgroup">${g}</div>`}
+  h+=`<button data-v="${s.id}" class="${view===s.id?"active":""}"><span class="dot ${status(s)}"></span>${s.name}</button>`});
+ h+=`<div class="navgroup">Finish</div>
+ <button data-v="guidelines" class="${view==="guidelines"?"active":""}">Load guidelines</button>
+ <button data-v="ready" class="${view==="ready"?"active":""}">Readiness & export</button>`;
+ $("#nav").innerHTML=h;
+ $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+ $("#mnav").innerHTML=[["home","Overview & details"],...SECTIONS.map(s=>[s.id,s.name]),["guidelines","Load guidelines"],["ready","Readiness & export"]]
+  .map(([v,n])=>`<option value="${v}" ${v===view?"selected":""}>${n}</option>`).join("");
+ progress();
+}
+$("#mnav").onchange=e=>go(e.target.value);
+function go(v){view=v;render();window.scrollTo(0,0)}
+
+function progPicker(){
+ return `<label class="prog-pick no-print">Examples for
+ <select id="progSel" style="width:auto;max-width:300px">${PROGRAMMES.map(([k,n])=>`<option value="${k}" ${S.prog===k?"selected":""}>${n}</option>`).join("")}</select></label>`;
+}
+function bindProg(){const p=$("#progSel");if(p)p.onchange=e=>{S.prog=e.target.value;save();render()}}
+
+/* ============ HOME ============ */
+function home(){
+ const m=S.meta;
+ const f=(k,l,full)=>`<label class="${full?"full":""}">${l}<input type="text" data-m="${k}" value="${esc(m[k])}"></label>`;
+ return `<div class="top"><div><div class="kicker">Research Orientation · From Idea to Approval</div><h1>Write your synopsis, section by section</h1></div>${progPicker()}</div>
+ <div class="hero">
+  <div class="card"><h2>Investigator details</h2><p class="note">These appear on the title page of your Word export.</p>
+   <div class="fields">${f("title","Working title",1)}${f("student","Name of PG student")}${f("regno","Register number")}
+   <label>Programme<select data-m="programme"><option value="">Select…</option>${PROGRAMMES.map(([k,n])=>`<option ${m.programme===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+   ${f("dept","Department")}${f("guide","Guide (name, designation)")}${f("coguide","Co-guide (name, designation)")}${f("institution","Institution",1)}</div>
+  </div>
+  <div class="card"><h2>How to use</h2><ol class="steps">
+   <li>Pick your programme above to see a worked example in every section.</li>
+   <li>Write each section. The checker flags common SRB problems as you type.</li>
+   <li>Use the built-in tools: PICO builder, sample size calculator, Gantt chart, Vancouver formatter.</li>
+   <li>Paste your institution's SRB guidelines under <b>Load guidelines</b> to keep them beside you and set word limits.</li>
+   <li>Tick the readiness checklist and export to Word for your guide.</li></ol>
+   <p class="note">Your work is saved only in this browser on this device. Use <b>Backup</b> on the export page to keep a copy or move to another computer.</p>
+  </div>
+ </div>
+ <div class="card"><h2>Ten reasons synopses come back from review</h2><div class="row" style="align-items:flex-start">
+  <ol style="margin:0;padding-left:20px;columns:2;column-gap:32px;font-size:14px">${PITFALLS.map(p=>`<li style="margin-bottom:5px">${p}</li>`).join("")}</ol></div></div>`;
+}
+
+/* ============ LINT ============ */
+function lint(id,t){
+ const out=[],low=(t||"").toLowerCase();if(!t.trim())return out;
+ if(id==="title"){
+  if(wc(t)>lim(SECTIONS[0])[1])out.push("Title is longer than the word limit.");
+  if(/^\s*(a\s+)?study\s+(on|of|to)/i.test(t))out.push("Avoid starting with 'A study on/of/to…' — begin with the content.");
+  const ab=(t.match(/\b[A-Z]{2,6}\b/g)||[]);if(ab.length)out.push("Abbreviations found ("+[...new Set(ab)].join(", ")+"). Expand them in the title.");
+  if(!/(study|trial|survey|analysis|review|cohort|cross-sectional|comparative|randomi[sz]ed|pilot|experimental)/i.test(t))out.push("Consider naming the study design in the title.");
+ }
+ if(id==="aims"){
+  const v=low.match(/\bto (know|understand|study|learn|see|find out|observe)\b/g);
+  if(v)out.push("Vague verbs found ("+[...new Set(v)].join(", ")+"). Use estimate, compare, determine, assess or correlate.");
+  if(!/aim/i.test(t))out.push("State the aim separately from the objectives.");
+ }
+ if(id==="method"){
+  [["inclusion","inclusion criteria"],["exclusion","exclusion criteria"],["sample size","sample size"],["sampling","sampling technique"],["setting","study setting"],["duration","study duration"],["design","study design"]]
+  .forEach(([k,l])=>{if(!low.includes(k))out.push("Not found: "+l+".")});
+ }
+ if(id==="stats"){
+  if(!/(spss|jamovi|r version|stata|epi info|excel|python|graphpad)/i.test(t))out.push("Name the statistical software and version.");
+  if(!/(0\.05|p\s*<|significan)/i.test(t))out.push("State the level of significance (e.g., p<0.05).");
+  if(!/(normal|shapiro|kolmogorov)/i.test(t))out.push("Mention how normality will be tested.");
+ }
+ if(id==="ethics"){
+  if(!/consent/i.test(t))out.push("Describe informed consent.");
+  if(!/confidential|anonym/i.test(t))out.push("Describe confidentiality / anonymisation.");
+  if(!/icmr/i.test(t))out.push("Cite the ICMR National Ethical Guidelines (2017).");
+  if(S.pico.type==="intervention"&&!/ctri/i.test(t))out.push("Interventional study: mention prospective CTRI registration.");
+ }
+ if(id==="intro"||id==="rol"){
+  if(!/\[\d|\(\d|\d\]/.test(t)&&wc(t)>80)out.push("No citation numbers detected. Reference every factual statement.");
+ }
+ return out;
+}
+
+/* ============ TOOLS ============ */
+function toolPico(){
+ const p=S.pico,t=[["intervention","Intervention / therapy"],["diagnostic","Diagnostic accuracy"],["prevalence","Prevalence / descriptive"],["association","Association / risk factor"],["prognosis","Prognosis"],["qualitative","Qualitative (PEO)"]];
+ const inp=(k,l)=>`<label>${l}<input type="text" data-p="${k}" value="${esc(p[k])}"></label>`;
+ return `<div class="card no-print"><h2>PICO builder</h2>
+ <div class="fields"><label class="full">Type of question<select data-p="type">${t.map(([k,n])=>`<option value="${k}" ${p.type===k?"selected":""}>${n}</option>`).join("")}</select></label>
+ ${inp("p","P — Population")}${inp("i",p.type==="qualitative"?"E — Experience / phenomenon":"I/E — Intervention or exposure")}${inp("c","C — Comparison / reference")}${inp("o","O — Outcome")}${inp("t","T — Time frame / setting (optional)")}</div>
+ <div class="out" id="picoOut"></div>
+ <div class="row" style="margin-top:10px"><button class="btn small" id="picoIns">Insert into this section</button><button class="btn small ghost" id="picoTitle">Use suggested title</button></div></div>`;
+}
+function picoBuild(){
+ const p=S.pico,P=p.p||"[population]",I=p.i||"[intervention]",C=p.c||"[comparison]",O=p.o||"[outcome]",T=p.t?" "+p.t:"";
+ const m={intervention:[`In ${P}, does ${I} compared with ${C} improve ${O}${T}?`,`Effect of ${I} versus ${C} on ${O} among ${P}: a randomised controlled trial`,"RCT or quasi-experimental","CONSORT (RCT) / TREND"],
+  diagnostic:[`In ${P}, what is the diagnostic accuracy of ${I} compared with the reference standard ${C} for ${O}?`,`Diagnostic accuracy of ${I} compared with ${C} for ${O} among ${P}`,"Diagnostic accuracy (cross-sectional)","STARD"],
+  prevalence:[`What is the prevalence of ${O} among ${P}${T}?`,`Prevalence of ${O} among ${P}${T}: a cross-sectional study`,"Cross-sectional","STROBE"],
+  association:[`Among ${P}, is ${I} associated with ${O} compared with ${C}?`,`Association between ${I} and ${O} among ${P}: a case-control / cohort study`,"Case-control or cohort","STROBE"],
+  prognosis:[`In ${P}, does ${I} predict ${O}${T}?`,`${I} as a predictor of ${O} among ${P}: a prospective cohort study`,"Prospective cohort","STROBE / TRIPOD"],
+  qualitative:[`What are the experiences of ${P} regarding ${I}?`,`Experiences of ${P} regarding ${I}: a qualitative study`,"Qualitative (interviews / focus groups)","COREQ / SRQR"]}[p.type];
+ return m;
+}
+function renderPico(){const m=picoBuild(),o=$("#picoOut");if(!o)return;
+ o.innerHTML=`<div><b>Research question:</b> ${esc(m[0])}</div><div style="margin-top:6px"><b>Suggested title:</b> ${esc(m[1])}</div><div style="margin-top:6px" class="note">Suggested design: ${m[2]} · Reporting guideline: ${m[3]}</div>`}
+
+function toolSample(){
+ return `<div class="card no-print"><h2>Sample size calculator</h2>
+ <div class="tabs" id="ssTabs">${[["p1","Single proportion"],["m1","Single mean"],["p2","Two proportions"],["m2","Two means"],["pr","Paired (pre–post)"],["r","Correlation"],["dx","Diagnostic (Buderer)"]].map(([k,n],i)=>`<button data-k="${k}" class="${i===0?"active":""}">${n}</button>`).join("")}</div>
+ <div id="ssForm"></div><div class="out" id="ssOut"></div>
+ <p class="note">Reference to cite: Charan J, Biswas T. How to calculate sample size for different study designs in medical research? Indian J Psychol Med. 2013;35(2):121-6. Take p, SD or effect size from a published study or your pilot, and cite it.</p>
+ <button class="btn small" id="ssIns">Insert calculation into this section</button></div>`;
+}
+const Z={a:{"0.05":1.96,"0.01":2.576},b:{"80":0.8416,"90":1.2816}};
+const SS={
+ p1:{f:[["p","Expected proportion (0–1)",0.5],["d","Absolute precision d (e.g., 0.05)",0.05],["N","Population size (optional, finite)",""]],
+  c:v=>{let n=Z.a[v.alpha]**2*v.p*(1-v.p)/v.d**2;if(v.N>0)n=n/(1+(n-1)/v.N);return[n,`n = Z²·p(1−p)/d² = ${Z.a[v.alpha]}² × ${v.p} × ${(1-v.p).toFixed(2)} / ${v.d}²${v.N>0?" (finite population correction applied)":""}`]}},
+ m1:{f:[["s","Standard deviation (SD)",10],["d","Absolute precision d (same units)",2]],
+  c:v=>[Z.a[v.alpha]**2*v.s**2/v.d**2,`n = Z²·SD²/d² = ${Z.a[v.alpha]}² × ${v.s}² / ${v.d}²`]},
+ p2:{f:[["p1","Proportion in group 1",0.2],["p2","Proportion in group 2",0.08]],pw:1,
+  c:v=>{const pb=(v.p1+v.p2)/2,za=Z.a[v.alpha],zb=Z.b[v.power];const n=(za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(v.p1*(1-v.p1)+v.p2*(1-v.p2)))**2/(v.p1-v.p2)**2;return[n,`n per group = [Zα√(2p̄q̄) + Zβ√(p₁q₁+p₂q₂)]² / (p₁−p₂)²`,1]}},
+ m2:{f:[["s","Common SD",10],["d","Clinically important difference",5]],pw:1,
+  c:v=>[2*(Z.a[v.alpha]+Z.b[v.power])**2*v.s**2/v.d**2,`n per group = 2(Zα+Zβ)²·SD² / Δ² = 2(${Z.a[v.alpha]}+${Z.b[v.power]})² × ${v.s}² / ${v.d}²`,1]},
+ pr:{f:[["s","SD of the differences",8],["d","Expected mean difference",4]],pw:1,
+  c:v=>[(Z.a[v.alpha]+Z.b[v.power])**2*v.s**2/v.d**2,`n = (Zα+Zβ)²·SD_d² / d² = (${Z.a[v.alpha]}+${Z.b[v.power]})² × ${v.s}² / ${v.d}²`]},
+ r:{f:[["r","Expected correlation r",0.3]],pw:1,
+  c:v=>{const C=0.5*Math.log((1+v.r)/(1-v.r));return[((Z.a[v.alpha]+Z.b[v.power])/C)**2+3,`n = [(Zα+Zβ)/C]² + 3, where C = 0.5·ln[(1+r)/(1−r)] = ${C.toFixed(3)}`]}},
+ dx:{f:[["se","Expected sensitivity (0–1)",0.9],["d","Precision d",0.07],["prev","Prevalence of condition (0–1)",0.4]],
+  c:v=>{const tp=Z.a[v.alpha]**2*v.se*(1-v.se)/v.d**2;return[tp/v.prev,`Cases needed = Z²·Se(1−Se)/d² = ${Math.ceil(tp)}; total = cases / prevalence (Buderer, 1996). Repeat with specificity and use the larger total.`]}}
+};
+let ssK="p1";
+function renderSSForm(){
+ const d=SS[ssK];
+ $("#ssForm").innerHTML=`<div class="fields">${d.f.map(([k,l,v])=>`<label>${l}<input type="number" step="any" data-s="${k}" value="${v}"></label>`).join("")}
+ <label>Significance (α)<select data-s="alpha"><option value="0.05">0.05 (95% confidence)</option><option value="0.01">0.01 (99%)</option></select></label>
+ ${d.pw?`<label>Power<select data-s="power"><option value="80">80%</option><option value="90">90%</option></select></label>`:""}
+ <label>Expected attrition / non-response (%)<input type="number" data-s="att" value="10"></label></div>`;
+ $("#ssForm").querySelectorAll("input,select").forEach(e=>e.oninput=calcSS);calcSS();
+}
+let ssText="";
+function calcSS(){
+ const v={alpha:"0.05",power:"80"};$("#ssForm").querySelectorAll("[data-s]").forEach(e=>v[e.dataset.s]=e.tagName==="SELECT"?e.value:parseFloat(e.value));
+ let r;try{r=SS[ssK].c(v)}catch(e){r=[NaN,""]}
+ const n=Math.ceil(r[0]),att=v.att||0,adj=Math.ceil(n/(1-att/100));
+ if(!isFinite(n)||n<=0){$("#ssOut").innerHTML="Enter valid values.";ssText="";return}
+ const per=(ssK==="m2"||ssK==="p2")?" per group":"";
+ $("#ssOut").innerHTML=`<div class="big">${adj}${per}</div><div>${n}${per} before adding ${att}% attrition.</div><div class="note" style="margin-top:6px">${r[1]} · α=${v.alpha}${SS[ssK].pw?" · power "+v.power+"%":""}</div>`;
+ ssText=`Sample size: ${r[1]}, with α=${v.alpha}${SS[ssK].pw?" and power of "+v.power+"%":""}, gives n = ${n}${per}. Allowing ${att}% attrition, the final sample size is ${adj}${per}. [Cite source of values] (Charan & Biswas, 2013).`;
+}
+
+function toolGantt(){
+ const g=S.gantt;
+ return `<div class="card no-print"><h2>Gantt chart builder</h2>
+ <div class="fields"><label>Start month<input type="month" id="gStart" value="${esc(g.start)}"></label></div>
+ <table style="margin-top:10px" id="gTable"><tr><th>Phase</th><th style="width:110px">Months</th><th style="width:50px"></th></tr>
+ ${g.phases.map((p,i)=>`<tr><td><input type="text" data-g="${i}" data-f="0" value="${esc(p[0])}"></td><td><input type="number" min="0" data-g="${i}" data-f="1" value="${p[1]}"></td><td><button class="btn small ghost" data-gdel="${i}" aria-label="Remove">✕</button></td></tr>`).join("")}</table>
+ <div class="row" style="margin-top:8px"><button class="btn small ghost" id="gAdd">+ Add phase</button></div>
+ <div id="gOut" style="overflow:auto;margin-top:12px"></div></div>`;
+}
+function ganttData(){
+ const g=S.gantt;if(!g.start)return null;const total=g.phases.reduce((a,p)=>a+(+p[1]||0),0);if(!total)return null;
+ const [y,m]=g.start.split("-").map(Number);
+ const months=[...Array(total)].map((_,i)=>{const d=new Date(y,m-1+i,1);return d.toLocaleString("en-GB",{month:"short"})+" "+String(d.getFullYear()).slice(2)});
+ let pos=0;const rows=g.phases.map(p=>{const s=pos;pos+=(+p[1]||0);const e=pos;return{name:p[0],on:i=>i>=s&&i<e}});
+ return{months,rows};
+}
+function ganttHTML(){
+ const g=S.gantt;if(!g.start)return"<p class='note'>Choose a start month to draw the chart.</p>";
+ const total=g.phases.reduce((a,p)=>a+(+p[1]||0),0);if(!total)return"";
+ const [y,m]=g.start.split("-").map(Number);
+ const months=[...Array(total)].map((_,i)=>{const d=new Date(y,m-1+i,1);return d.toLocaleString("en-GB",{month:"short"})+" "+String(d.getFullYear()).slice(2)});
+ let pos=0;
+ return `<table class="gantt"><tr><th>Phase</th>${months.map(x=>`<th style="font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg)">${x}</th>`).join("")}</tr>${g.phases.map(p=>{const s=pos;pos+=(+p[1]||0);return`<tr><td>${esc(p[0])}</td>${months.map((_,i)=>`<td class="${i>=s&&i<pos?"on":""}" style="${i>=s&&i<pos?"background:var(--accent)":""}"></td>`).join("")}</tr>`}).join("")}</table>`;
+}
+
+function toolBudget(){
+ const tot=S.budget.reduce((a,b)=>a+(+b[1]||0),0);
+ return `<div class="card no-print"><h2>Budget table</h2>
+ <table><tr><th>Item</th><th style="width:140px">Amount (₹)</th><th style="width:50px"></th></tr>
+ ${S.budget.map((b,i)=>`<tr><td><input type="text" data-b="${i}" data-f="0" value="${esc(b[0])}"></td><td><input type="number" min="0" data-b="${i}" data-f="1" value="${b[1]}"></td><td><button class="btn small ghost" data-bdel="${i}" aria-label="Remove">✕</button></td></tr>`).join("")}
+ <tr><th>Total</th><th id="bTot">₹ ${tot.toLocaleString("en-IN")}</th><th></th></tr></table>
+ <div class="row" style="margin-top:8px"><button class="btn small ghost" id="bAdd">+ Add item</button></div></div>`;
+}
+
+function toolRefs(){
+ return `<div class="card no-print"><h2>Vancouver reference formatter</h2>
+ <div class="fields">
+  <label class="full">Authors (surname initials, comma-separated; e.g., Charan J, Biswas T)<input type="text" id="rA"></label>
+  <label class="full">Article title<input type="text" id="rT"></label>
+  <label>Journal (NLM abbreviation)<input type="text" id="rJ"></label><label>Year<input type="text" id="rY"></label>
+  <label>Volume<input type="text" id="rV"></label><label>Issue<input type="text" id="rI"></label>
+  <label>Pages (e.g., 121-6)<input type="text" id="rP"></label><label>DOI (optional)<input type="text" id="rD"></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn small" id="rAdd">Add reference</button><span class="note">More than 6 authors: the first 6 followed by "et al." are used automatically.</span></div>
+ ${S.refs.length?`<ol style="margin-top:12px;font-size:14px">${S.refs.map((r,i)=>`<li style="margin-bottom:6px">${esc(r)} <button class="btn small ghost" data-rdel="${i}" aria-label="Remove">✕</button></li>`).join("")}</ol>`:""}
+ <p class="note">Formatted references are added to your export after any text you type in the editor.</p></div>`;
+}
+function fmtRef(){
+ const v=id=>$(id).value.trim();let a=v("#rA").split(",").map(x=>x.trim()).filter(Boolean);
+ if(!a.length||!v("#rT"))return toast("Add at least authors and title");
+ const au=a.length>6?a.slice(0,6).join(", ")+", et al":a.join(", ");
+ let r=`${au}. ${v("#rT").replace(/\.$/,"")}. ${v("#rJ")}. ${v("#rY")}${v("#rV")?";"+v("#rV"):""}${v("#rI")?"("+v("#rI")+")":""}${v("#rP")?":"+v("#rP"):""}.`;
+ if(v("#rD"))r+=` doi:${v("#rD").replace(/^https?:\/\/doi.org\//,"")}`;
+ S.refs.push(r);save();render();
+}
+
+/* ============ SECTION VIEW ============ */
+function section(sec){
+ const t=S.text[sec.id]||"",[mn,mx]=lim(sec),e=EX[S.prog]||EX.other,prog=PROGRAMMES.find(p=>p[0]===S.prog)[1];
+ const tools={pico:toolPico,sample:toolSample,gantt:toolGantt,budget:toolBudget,refs:toolRefs};
+ return `<div class="top"><div><div class="kicker">${sec.group}</div><h1>${sec.name}</h1></div>${progPicker()}</div>
+ <div class="grid">
+  <div>
+   <div class="card"><textarea class="editor" id="ed" placeholder="Start writing your ${sec.name.toLowerCase()} here…">${esc(t)}</textarea>
+    <div class="meta"><span id="wcount"></span><span class="note">Limit: ${mn?mn+"–":"up to "}${mx} words${S.limits[sec.id]?" (from your guidelines)":" (default — change under Load guidelines)"}</span></div>
+    <ul class="lint" id="lint"></ul></div>
+   ${sec.tool?tools[sec.tool]():""}
+  </div>
+  <div>
+   <div class="card"><h2>What to write</h2><div class="guide"><ul>${sec.guide.map(g=>`<li>${g}</li>`).join("")}</ul></div>
+    <h3>Worked example</h3><div class="example"><div class="ex-label">${esc(prog)}</div>${sec.ex(e)}</div>
+    ${e.pico&&sec.id==="rq"?`<table style="margin-top:10px"><tr><th>P</th><td>${e.pico[0]}</td></tr><tr><th>I/E</th><td>${e.pico[1]}</td></tr><tr><th>C</th><td>${e.pico[2]}</td></tr><tr><th>O</th><td>${e.pico[3]}</td></tr></table>`:""}
+    <h3>Section checklist</h3><div class="checks">${sec.checks.map((c,i)=>`<label><input type="checkbox" data-c="${sec.id+i}" ${S.checks[sec.id+i]?"checked":""}>${c}</label>`).join("")}</div>
+   </div>
+   ${S.guidelines?`<div class="card"><h2>Your SRB guidelines</h2><div style="max-height:320px;overflow:auto;white-space:pre-wrap;font-size:13.5px">${esc(S.guidelines)}</div></div>`:""}
+  </div>
+ </div>`;
+}
+function updCount(sec){
+ const n=wc(S.text[sec.id]),[mn,mx]=lim(sec);
+ const cls=n===0?"warn":n<mn?"warn":n>mx?"bad":"ok";
+ $("#wcount").innerHTML=`<span class="pill ${cls}">${n} words</span> ${n>mx?"Over the limit by "+(n-mx):n<mn&&n?"Below the suggested minimum":""}`;
+ const L=lint(sec.id,S.text[sec.id]||"");
+ $("#lint").innerHTML=L.map(x=>`<li class="warn">${x}</li>`).join("")||(n?`<li class="ok">No common problems detected.</li>`:"");
+}
+
+/* ============ GUIDELINES ============ */
+function guidelines(){
+ return `<div class="top"><div><div class="kicker">Finish</div><h1>Load your institution's guidelines</h1></div></div>
+ <div class="grid"><div>
+ <div class="card"><h2>Paste SRB / ethics guidelines</h2><p class="note">Paste the text of the synopsis format circulated by your SRB. It will appear beside every section while you write.</p>
+  <textarea id="gl" style="min-height:260px">${esc(S.guidelines)}</textarea>
+  <div class="row" style="margin-top:8px"><label class="btn small ghost" style="cursor:pointer">Load a .txt file<input type="file" id="glFile" accept=".txt,.md" hidden></label><button class="btn small" id="glSave">Save guidelines</button></div></div>
+ <div class="card"><h2>Word limits</h2><p class="note">Set limits to match your SRB format. Leave blank to use defaults.</p>
+  <table><tr><th>Section</th><th style="width:90px">Min</th><th style="width:90px">Max</th></tr>
+  ${SECTIONS.map(s=>{const l=S.limits[s.id];return`<tr><td>${s.name}</td><td><input type="number" min="0" data-l="${s.id}" data-i="0" value="${l?l[0]:""}" placeholder="${s.limit[0]}"></td><td><input type="number" min="0" data-l="${s.id}" data-i="1" value="${l?l[1]:""}" placeholder="${s.limit[1]}"></td></tr>`}).join("")}</table>
+  <div class="row" style="margin-top:8px"><button class="btn small" id="limSave">Save limits</button><button class="btn small ghost" id="limReset">Reset to defaults</button></div></div>
+ </div><div>
+ <div class="card"><h2>Share a guideline pack</h2><p class="note">A coordinator can set the guidelines and limits once, download the pack, and share it with students. Students load it with one click.</p>
+  <div class="row"><button class="btn small" id="packDl">Download guideline pack</button><label class="btn small ghost" style="cursor:pointer">Load guideline pack<input type="file" id="packUp" accept=".json" hidden></label></div></div>
+ <div class="card"><h2>Key national references</h2><ul class="guide" style="padding-left:18px;margin:0">
+  <li>ICMR National Ethical Guidelines for Biomedical and Health Research Involving Human Participants (2017)</li>
+  <li>Clinical Trials Registry – India (CTRI): prospective registration for interventional studies</li>
+  <li>New Drugs and Clinical Trials Rules (2019) — for drug/device trials</li>
+  <li>EQUATOR Network reporting guidelines: CONSORT, STROBE, STARD, SPIRIT, COREQ, PRISMA</li></ul></div>
+ </div></div>`;
+}
+
+/* ============ READINESS & EXPORT ============ */
+function ready(){
+ const rows=SECTIONS.map(s=>{const n=wc(S.text[s.id]),[mn,mx]=lim(s),st=status(s);return`<tr><td>${s.name}</td><td>${n}</td><td>${mn?mn+"–":"≤"}${mx}</td><td><span class="pill ${st==="done"?"ok":st==="part"?"warn":"bad"}">${st==="done"?"Complete":st==="part"?"In progress":"Not started"}</span></td></tr>`}).join("");
+ const rc=READINESS.filter((r,i)=>S.ready[i]).length;
+ return `<div class="top"><div><div class="kicker">Finish</div><h1>Readiness & export</h1></div></div>
+ <div class="grid"><div>
+  <div class="card"><h2>Section status</h2><div class="tablewrap"><table><tr><th>Section</th><th>Words</th><th>Limit</th><th>Status</th></tr>${rows}</table></div></div>
+ </div><div>
+  <div class="card"><h2>Submission checklist <span class="pill ${rc===READINESS.length?"ok":"warn"}">${rc}/${READINESS.length}</span></h2><div class="checks">${READINESS.map((r,i)=>`<label><input type="checkbox" data-r="${i}" ${S.ready[i]?"checked":""}>${r}</label>`).join("")}</div></div>
+  <div class="card"><h2>Export</h2>
+   <div class="row"><button class="btn" id="exWord">Download Word file (.docx)</button><button class="btn ghost" id="exCopy">Copy all text</button></div>
+   <p class="note">Times New Roman 12 pt, 1.5 line spacing, A4 with 1-inch margins. Adjust in Word to your SRB template if it differs.</p>
+   <h3>Backup</h3><div class="row"><button class="btn small ghost" id="bk">Download backup</button><label class="btn small ghost" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn small danger" id="clr">Clear all</button></div>
+   <p class="note">Your writing is kept in this browser only. Download a backup before changing computers or clearing browser data.</p>
+   <textarea id="copyBox" hidden readonly style="min-height:120px;margin-top:10px"></textarea></div>
+ </div></div>`;
+}
+
+/* ---- Word (.docx) export: real WordprocessingML zipped with JSZip ---- */
+const xe=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RPR=(o={})=>`<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${o.b?"<w:b/>":""}<w:sz w:val="${o.sz||24}"/><w:szCs w:val="${o.sz||24}"/></w:rPr>`;
+const P=(text,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.before||0}" w:after="${o.after??120}" w:line="${o.line||360}" w:lineRule="auto"/>${o.center?'<w:jc w:val="center"/>':o.just?'<w:jc w:val="both"/>':""}</w:pPr>${String(text).split("\n").map((ln,i)=>(i?"<w:r><w:br/></w:r>":"")+`<w:r>${RPR(o)}<w:t xml:space="preserve">${xe(ln)}</w:t></w:r>`).join("")}</w:p>`;
+const PB='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+function TBL(rows,shade){
+ const bd='<w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="888888"/>`).join("")+'</w:tblBorders>';
+ return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${bd}</w:tblPr>${rows.map((r,ri)=>`<w:tr>${r.map((c,ci)=>`<w:tc><w:tcPr>${shade&&shade(ri,ci)?'<w:shd w:val="clear" w:color="auto" w:fill="0F5C63"/>':""}</w:tcPr>${P(c,{sz:ri===0?20:20,b:ri===0,line:240,after:0})}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>${P("",{after:0})}`;
+}
+function buildDocxXML(){
+ const m=S.meta;let x="";
+ x+=P(m.institution,{center:1,b:1,sz:26,before:600});
+ x+=P("Synopsis submitted to the Scientific Review Board",{center:1});
+ x+=P(S.text.title||m.title||"Title of the study",{center:1,b:1,sz:32,before:600,after:600});
+ x+=P("Submitted by",{center:1});
+ x+=P([m.student,m.regno?"Reg. No. "+m.regno:"",m.programme,m.dept].filter(Boolean).join("\n")||" ",{center:1,b:1});
+ x+=P("Guide: "+(m.guide||"")+(m.coguide?"\nCo-guide: "+m.coguide:""),{center:1,before:480});
+ x+=PB;
+ let n=0;
+ SECTIONS.filter(s=>s.id!=="title").forEach(s=>{
+  const c=(S.text[s.id]||"").trim();let extra="";
+  if(s.id==="timeline"&&S.gantt.start){const g=ganttData();if(g)extra=TBL([["Phase",...g.months],...g.rows.map(r=>[r.name,...g.months.map(()=>"")])],(ri,ci)=>ri>0&&ci>0&&g.rows[ri-1].on(ci-1))}
+  if(s.id==="budget"&&S.budget.some(b=>+b[1])){const tot=S.budget.reduce((a,b)=>a+(+b[1]||0),0);extra=TBL([["Item","Amount (Rs.)"],...S.budget.map(b=>[b[0],(+b[1]||0).toLocaleString("en-IN")]),["Total",tot.toLocaleString("en-IN")]])}
+  if(s.id==="refs"&&S.refs.length)extra=S.refs.map((r,i)=>P((i+1)+". "+r,{line:276})).join("");
+  if(!c&&!extra)return;
+  n++;x+=P(n+". "+s.name.toUpperCase(),{b:1,sz:26,before:240});
+  if(c)c.split(/\n{2,}/).forEach(par=>x+=P(par,{just:1}));
+  x+=extra;
+ });
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${x}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+async function buildDocx(){
+ if(typeof JSZip==="undefined")throw new Error("nozip");
+ const z=new JSZip();
+ z.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file("word/document.xml",buildDocxXML());
+ return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+/* ---- Saving files: the viewer's download capability, with a plain-browser fallback ---- */
+let DL=null;
+(async()=>{try{DL=window.claude?.use?await window.claude.use("downloads"):null}catch(e){DL=null}})();
+async function saveFile(filename,data){
+ if(DL){
+  try{await DL.save({filename,data});toast("Saved "+filename);return true}
+  catch(e){const c=e&&e.code;toast(c==="declined"?"Save cancelled":c==="rate_limited"?"A save is already waiting for your answer":"This view cannot save files. Open the page in a browser on a computer.");return false}
+ }
+ try{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Saved "+filename);return true}
+ catch(e){toast("This view cannot save files.");return false}
+}
+async function exportWord(){
+ try{const blob=await buildDocx();await saveFile((S.meta.student||"synopsis").replace(/[^\w]+/g,"_")+"_synopsis.docx",blob)}
+ catch(e){toast("Word export needs an internet connection to load once. Use 'Copy all text' instead.")}
+}
+function plainText(){
+ const m=S.meta;let t=(S.text.title||m.title||"")+"\n"+[m.student,m.regno,m.programme,m.dept].filter(Boolean).join(" | ")+"\nGuide: "+(m.guide||"")+(m.coguide?" | Co-guide: "+m.coguide:"")+"\n\n";
+ let n=0;SECTIONS.filter(s=>s.id!=="title").forEach(s=>{const c=(S.text[s.id]||"").trim();const refs=s.id==="refs"&&S.refs.length?S.refs.map((r,i)=>(i+1)+". "+r).join("\n"):"";if(!c&&!refs)return;n++;t+=n+". "+s.name.toUpperCase()+"\n"+c+(c&&refs?"\n":"")+refs+"\n\n"});
+ return t;
+}
+function readFile(inp,cb){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsText(f)}
+
+/* ============ RENDER & BIND ============ */
+function render(){
+ const sec=SECTIONS.find(s=>s.id===view);
+ $("#main").innerHTML=(view==="home"?home():view==="guidelines"?guidelines():view==="ready"?ready():section(sec))+
+  `<footer>Synopsis Studio · prepared for the SRB–YEC-4 Research Orientation, YSAHS (4 December 2026) by Hemaraja Nayaka S, Department of Audiology & Speech-Language Pathology, Yenepoya Medical College Hospital. Default word limits and examples are teaching aids; always follow the current format issued by your SRB and guide.</footer>`;
+ nav();bindProg();
+ document.querySelectorAll("[data-m]").forEach(e=>e.oninput=()=>{S.meta[e.dataset.m]=e.value;save()});
+ document.querySelectorAll("[data-c]").forEach(e=>e.onchange=()=>{S.checks[e.dataset.c]=e.checked;save();nav()});
+ document.querySelectorAll("[data-r]").forEach(e=>e.onchange=()=>{S.ready[e.dataset.r]=e.checked;save();render()});
+ if(sec){
+  const ed=$("#ed");ed.oninput=()=>{S.text[sec.id]=ed.value;save();updCount(sec);nav()};updCount(sec);
+  const ins=txt=>{ed.value=(ed.value.trim()?ed.value.trimEnd()+"\n\n":"")+txt;ed.oninput();toast("Inserted")};
+  if(sec.tool==="pico"){
+   document.querySelectorAll("[data-p]").forEach(e=>e.oninput=()=>{S.pico[e.dataset.p]=e.value;save();renderPico()});renderPico();
+   $("#picoIns").onclick=()=>{const m=picoBuild(),p=S.pico;ins(`Research question: ${m[0]}\n\nP: ${p.p}\nI/E: ${p.i}\nC: ${p.c}\nO: ${p.o}${p.t?"\nT: "+p.t:""}\n\nStudy design: ${m[2]} (reporting guideline: ${m[3]})`)};
+   $("#picoTitle").onclick=()=>{S.text.title=picoBuild()[1];save();nav();toast("Saved to Title section")};
+  }
+  if(sec.tool==="sample"){
+   $("#ssTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ssK=b.dataset.k;$("#ssTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderSSForm()});
+   renderSSForm();$("#ssIns").onclick=()=>ssText&&ins(ssText);
+  }
+  if(sec.tool==="gantt"){
+   const draw=()=>$("#gOut").innerHTML=ganttHTML();draw();
+   $("#gStart").oninput=e=>{S.gantt.start=e.target.value;save();draw();nav()};
+   document.querySelectorAll("[data-g]").forEach(e=>e.oninput=()=>{S.gantt.phases[e.dataset.g][e.dataset.f]=e.dataset.f==="1"?+e.value:e.value;save();draw()});
+   document.querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{S.gantt.phases.splice(b.dataset.gdel,1);save();render()});
+   $("#gAdd").onclick=()=>{S.gantt.phases.push(["New phase",1]);save();render()};
+  }
+  if(sec.tool==="budget"){
+   document.querySelectorAll("[data-b]").forEach(e=>e.oninput=()=>{S.budget[e.dataset.b][e.dataset.f]=e.dataset.f==="1"?+e.value:e.value;save();$("#bTot").textContent="₹ "+S.budget.reduce((a,b)=>a+(+b[1]||0),0).toLocaleString("en-IN")});
+   document.querySelectorAll("[data-bdel]").forEach(b=>b.onclick=()=>{S.budget.splice(b.dataset.bdel,1);save();render()});
+   $("#bAdd").onclick=()=>{S.budget.push(["",0]);save();render()};
+  }
+  if(sec.tool==="refs"){$("#rAdd").onclick=fmtRef;document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{S.refs.splice(b.dataset.rdel,1);save();render()})}
+ }
+ if(view==="guidelines"){
+  $("#glSave").onclick=()=>{S.guidelines=$("#gl").value;save();toast("Guidelines saved")};
+  $("#glFile").onchange=e=>readFile(e.target,t=>{$("#gl").value=t;S.guidelines=t;save();toast("Loaded")});
+  $("#limSave").onclick=()=>{document.querySelectorAll("[data-l]").forEach(e=>{const id=e.dataset.l,i=+e.dataset.i;if(e.value===""){return}S.limits[id]=S.limits[id]||[...SECTIONS.find(s=>s.id===id).limit];S.limits[id][i]=+e.value});save();toast("Limits saved")};
+  $("#limReset").onclick=()=>{S.limits={};save();render();toast("Defaults restored")};
+  $("#packDl").onclick=()=>saveFile("synopsis_guideline_pack.json",JSON.stringify({type:"synopsis-guideline-pack",guidelines:S.guidelines,limits:S.limits},null,2));
+  $("#packUp").onchange=e=>readFile(e.target,t=>{try{const j=JSON.parse(t);if(j.type!=="synopsis-guideline-pack")throw 0;S.guidelines=j.guidelines||"";S.limits=j.limits||{};save();render();toast("Guideline pack loaded")}catch(x){toast("Not a valid guideline pack")}});
+ }
+ if(view==="ready"){
+  $("#exWord").onclick=exportWord;
+  $("#exCopy").onclick=()=>{const t=plainText(),box=$("#copyBox");
+   const fb=()=>{box.hidden=false;box.value=t;box.focus();box.select();toast("Text selected. Press Ctrl+C to copy")};
+   try{navigator.clipboard.writeText(t).then(()=>toast("Copied. Paste into Word or Google Docs"),fb)}catch(e){fb()}};
+  $("#bk").onclick=()=>saveFile("synopsis_backup.json",JSON.stringify(S,null,2));
+  $("#rs").onchange=e=>readFile(e.target,t=>{try{S=Object.assign(blank(),JSON.parse(t));save();render();toast("Backup restored")}catch(x){toast("That file is not a Synopsis Studio backup")}});
+  let armed=false;$("#clr").onclick=()=>{const b=$("#clr");if(!armed){armed=true;b.textContent="Click again to erase everything";setTimeout(()=>{armed=false;if(b.isConnected)b.textContent="Clear all"},4000);return}S=blank();save();render();toast("Cleared")};
+ }
+}
+render();
+</script>
